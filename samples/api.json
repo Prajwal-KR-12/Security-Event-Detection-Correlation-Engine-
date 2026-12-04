@@ -1,0 +1,4 @@
+[
+  {"timestamp":"2026-12-04T10:02:00Z","user":"maya.chen","client":"192.0.2.10","kind":"api_access","source":"payments-api","action":"GET /invoices"},
+  {"timestamp":"2026-12-04T10:03:00Z","user":"alex.rivera","client":"198.51.100.20","kind":"privileged_action","source":"admin-api","action":"Grant administrator role"}
+]

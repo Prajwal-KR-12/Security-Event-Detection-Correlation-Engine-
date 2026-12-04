@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trace — Security event workspace</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidebar">
+  <a class="brand" href="/" aria-label="Trace home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v5H18v15h-5V12H5z" fill="currentColor"/></svg>trace<span>Security workspace</span></a>
+  <nav aria-label="Main navigation">
+    <button class="nav active" data-view="incidents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 4v5c0 5-9 9-9 9S3 17 3 12V7z"/><path d="M12 8v5m0 3h.01"/></svg>Incidents<span id="nav-count">0</span></button>
+    <button class="nav" data-view="logs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5"/></svg>Event explorer</button>
+    <button class="nav" data-view="rules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6m8 4v6"/></svg>Detection rule</button>
+    <button class="nav" data-view="ingest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></svg>Import logs</button>
+  </nav>
+  <div class="side-bottom"><span class="local-dot"></span>Local learning environment<p>Simulated logs · Single analyst</p><a href="/docs" target="_blank" rel="noopener">Developer API docs</a></div>
+</aside>
+<div class="workspace">
+  <header class="topbar"><span>Security Event Detection &amp; Correlation Engine</span><span class="analyst">Local analyst <span class="avatar">LA</span></span></header>
+  <main id="main">
+    <div class="page-heading"><div><h1 id="page-title">Incident workspace</h1><p id="page-description">Connect the events. Understand the sequence. Decide what matters.</p></div><div class="actions"><button id="refresh" class="button">Refresh</button><button id="demo" class="button primary">Load demo events</button></div></div>
+    <div id="message" class="message" role="status" hidden></div>
+    <section id="incidents-view" class="view">
+      <div class="summary" aria-label="Workspace summary"><div><span>Stored events</span><strong id="stat-events">—</strong></div><div><span>Open incidents</span><strong id="stat-open">—</strong></div><div><span>Critical incidents</span><strong id="stat-critical">—</strong></div><div><span>Reviewed incidents</span><strong id="stat-reviewed">—</strong></div></div>
+      <div class="queue-heading"><h2>Detection queue <span id="queue-count" class="count">0</span></h2><label class="inline-label">Status <select id="status-filter"><option value="all">All incidents</option><option value="open">Open</option><option value="confirmed">Confirmed</option><option value="benign">Benign</option></select></label></div>
+      <div class="incident-layout"><section class="panel queue" aria-label="Incidents"><div class="panel-label">USER &amp; DETECTION <span>PRIORITY</span></div><div id="incident-list"><p class="empty">Loading incidents…</p></div></section><section id="incident-detail" class="panel detail" aria-label="Incident details"><div class="empty"><h2>Your investigation starts here</h2><p>Load demo events or import your JSON logs. Select an incident to inspect its evidence.</p></div></section></div>
+      <p class="footnote">Matches use the current rule. Scores indicate rule-based priority, not the probability of an attack.</p>
+    </section>
+    <section id="logs-view" class="view" hidden>
+      <form id="search-form" class="filters"><label>User<input name="user" placeholder="e.g. maya.chen" maxlength="200"></label><label>Client<input name="client" placeholder="e.g. 192.0.2.10" maxlength="200"></label><label>Event type<select name="kind"><option value="">All events</option><option value="auth_failure">Failed login</option><option value="auth_success">Successful login</option><option value="privileged_action">Privileged action</option><option value="api_access">API access</option><option value="account_change">Account change</option></select></label><label>From (your local time)<input name="start" type="datetime-local" step="1"></label><label>Until (your local time)<input name="end" type="datetime-local" step="1"></label><button class="button primary" type="submit">Search events</button><button class="button" id="clear-search" type="button">Clear</button></form>
+      <section class="panel"><div class="table-heading"><h2>Security events</h2><span id="event-total"></span></div><div class="table-scroll"><table><thead><tr><th>Time (UTC)</th><th>User</th><th>Client</th><th>Event</th><th>Source</th><th>Action</th></tr></thead><tbody id="event-rows"></tbody></table></div><div class="pagination"><button id="previous" class="button">Previous</button><span id="page-label"></span><button id="next" class="button">Next</button></div></section>
+    </section>
+    <section id="rules-view" class="view" hidden>
+      <div class="rule-layout"><section class="panel rule-description"><div class="rule-id">AUTH-001</div><h2>Authentication failures followed by privileged access</h2><p>Find a suspicious sequence across identity and API logs for the same user and client.</p><ol class="rule-steps"><li>Repeated authentication failures</li><li>A successful login after those failures</li><li>A privileged action after the login</li></ol><p>All matching events must fit within one window ending at the privileged action. Routine password mistakes below the threshold do not trigger this rule.</p></section>
+      <form id="rule-form" class="panel rule-form"><h2>Rule configuration</h2><label class="check"><input id="rule-enabled" type="checkbox">Enable detection</label><label>Minimum failed logins<input id="threshold" type="number" min="1" max="100" required><small>1–100 failures before a successful login</small></label><label>Correlation window (minutes)<input id="window" type="number" min="1" max="1440" required><small>1–1,440 minutes for the full sequence</small></label><button type="submit" class="button primary">Save and re-evaluate</button><p class="footnote">Saving re-evaluates all stored logs. The queue can change. Your review decisions remain saved by incident ID.</p></form></div>
+      <section class="notice"><h3>Know the limits</h3><p>Shared client addresses can combine different people; changing addresses can hide a sequence. Events with identical timestamps have no reliable order and do not prove a sequence. A match is evidence to investigate, not proof of compromise.</p></section>
+    </section>
+    <section id="ingest-view" class="view" hidden>
+      <div class="rule-layout"><form id="import-form" class="panel import-form"><h2>Bring your logs together</h2><p>Upload a JSON array from your simulated application, or paste events below. Each batch supports up to 1,000 events and 2 MB.</p><label>Choose a JSON file<input id="json-file" type="file" accept=".json,application/json"></label><label>Event JSON<textarea id="json-input" rows="14" spellcheck="false" placeholder='[{"timestamp":"2026-12-04T10:00:00Z","user":"maya.chen","client":"192.0.2.10","kind":"auth_failure"}]'></textarea></label><button class="button primary" type="submit">Import and detect</button></form><section class="panel guide"><h2>What makes a valid event?</h2><p>Every event needs these fields:</p><dl><dt>timestamp</dt><dd>ISO 8601 time with a timezone, such as 2026-12-04T10:00:00Z.</dd><dt>user</dt><dd>The account that performed the activity.</dd><dt>client</dt><dd>The client identifier or IP address.</dd><dt>kind</dt><dd>auth_failure, auth_success, privileged_action, api_access, or account_change.</dd></dl><p>Optional: <code>source</code> and <code>action</code>. Authentication aliases <code>time</code>, <code>username</code>, <code>ip</code>, and <code>event_type</code> are accepted.</p><div class="notice"><p>Identical events are skipped. If one event is invalid, no events from that batch are saved.</p></div></section></div>
+    </section>
+  </main>
+  <footer>Trace · A learning project in security event correlation <span>All timeline times shown in UTC</span></footer>
+</div>
+</body></html>
