@@ -2,7 +2,7 @@
 
 A local learning project built incrementally with Python, FastAPI, and SQLite.
 
-**Current slice:** an analyst dashboard with ingestion, normalization, search, configurable correlation, grouped incident timelines, and saved review decisions. A separate evaluation dataset is a later slice.
+**Current slice:** an analyst dashboard with ingestion, normalization, search, configurable correlation, grouped incident timelines, saved review decisions, a labelled synthetic evaluation benchmark, and an end-to-end scenario runner backed by two simulated applications.
 
 ## Run (PowerShell, Python 3.11+)
 
@@ -76,3 +76,89 @@ Incidents are computed from the current rule on refresh/import. Rule configurati
 - `POST /api/demo`: explicitly add the demonstration scenarios.
 
 The small `engine.corpus()` fixture is used for demos and regression tests. It is not an independent evaluation dataset and its results must not be reported as production accuracy.
+
+## Evaluation phase: measure the detector
+
+Open **Evaluation** and select **Run evaluation**. The saved rule runs against `evaluation/corpus.json`, not against your live logs or the demo fixture. Expand scenarios to inspect their event sequences and analyst-authored label explanations. Filter to misses and false alarms. **Download report** exports that exact run, including rule settings, corpus version/hash, timestamp, metrics, and scenario evidence. If settings change in this workspace, the last report is marked stale until rerun. Changes in another browser are picked up on Refresh.
+
+With the default five-failure / 15-minute rule:
+
+| Ground truth | Alert raised | No alert |
+| --- | --- | --- |
+| 6 malicious scenarios | 3 true positives (TP) | 3 false negatives (FN) |
+| 6 benign scenarios | 1 false positive (FP) | 5 true negatives (TN) |
+
+- **Recall = TP / (TP + FN) = 50%.** How many labelled attacks were detected?
+- **Precision = TP / (TP + FP) = 75%.** How many alerted scenarios were actually malicious?
+- **False-positive rate = FP / (FP + TN) = 16.7%.** How many benign scenarios caused an alert? This is different from the fraction of alerts that are false.
+
+Each scenario is evaluated in isolation and counts once, regardless of incident count. A metric with zero denominator is JSON `null` and appears as **N/A**, not zero. Evaluation never changes the live database or triage notes.
+
+### Why the default rule makes errors
+
+The three missed attacks are low-and-slow activity outside the time window, a client-address change, and compromise after only three guesses. The false alarm is an approved authentication test with a genuinely suspicious sequence. Its approval context is in the scenario label, not in the detector's event inputs.
+
+Try setting the threshold to 8, then rerun. False-positive rate drops to 0%, but recall drops to 16.7%. Fewer alerts can mean more missed attacks. Restore 5 after the exercise if you want the default behavior. Disabling the rule gives zero recall and undefined precision because it raises no alerts.
+
+### Reproduce without the website
+
+```powershell
+.\.venv\Scripts\python.exe evaluation.py --output evaluation-report.json
+.\.venv\Scripts\python.exe evaluation.py --threshold 8 --window 15 --output strict-report.json
+```
+
+The CLI defaults to the documented default rule, not your SQLite settings. Pass `--threshold`, `--window`, or `--disabled` to reproduce a dashboard configuration. `--corpus` accepts another file using the same labelled scenario format. The API is `GET /api/evaluation` and uses the saved SQLite rule.
+
+The fixed fixture can be rebuilt with `python scripts/create_evaluation_corpus.py`. Its labels come from authored scenarios and are never generated from rule predictions. This benchmark is separate from demos but was authored after the initial detector: **it is not a blind holdout**. Repeated tuning makes it a development benchmark. Before claiming generalization, freeze the rule and have another author create a larger unseen corpus, then report class balance, provenance, and results without retuning on that test set.
+
+## Simulation phase: generate activity rather than upload prepared logs
+
+Open **Run simulation**, choose a scenario, and select **Run scenario**. You will see the actual service request trace, HTTP responses, delivered events, saved rule snapshot, and resulting incidents. Use **Explore run events** to search its unique user, or **Review run incident** to open the current matching incident and mark it confirmed or benign.
+
+| Scenario | Generated activity | Events | Incidents with default rule |
+| --- | --- | --- | --- |
+| Routine activity | 2 wrong passwords, successful login, ordinary API read | 4 | 0 |
+| Suspicious takeover | 6 wrong passwords, successful login, privileged API action | 8 | 1 |
+| Unsuccessful guessing | 7 wrong passwords, no successful login | 7 | 0 |
+
+Zero takeover incidents in the last scenario does not mean the guessing is harmless; it means this particular rule requires a successful login and privileged action. All failed attempts remain searchable.
+
+### What actually runs
+
+The authentication service and business API are two mounted FastAPI applications in the same local engine process. This avoids requiring three server terminals. The scenario runner sends real HTTP request/response messages through HTTPX's in-process ASGI transport; internal service calls do not use network sockets. The optional CLI contacts the engine through localhost HTTP.
+
+```text
+Scenario runner
+  POST /simulators/auth/login (wrong password -> 401, correct password -> 200)
+    Authentication service emits an auth log using time/username/ip/event_type
+      POST /api/events -> normalize -> SQLite
+  POST /simulators/api/access (short-lived session required)
+    Business API emits ordinary or privileged activity using timestamp/user/client/kind
+      POST /api/events -> normalize -> SQLite
+  Detection scans this run's stored events with the saved rule snapshot
+    Incident queue -> event timeline -> analyst review
+```
+
+The apps generate timestamps at request time and execute at full speed. There is no artificial 15-minute wait, no future-dated log sequence, and no external attack traffic. A fresh `sim.<unique suffix>` account isolates each run from previous activity. Unlike loading the fixed demo fixture, repeating a simulation intentionally creates new logs. Logs and review decisions remain in SQLite; the detailed latest-run panel lives only in the current browser tab.
+
+The API requires a valid simulator session for the same client before emitting privileged activity. Passwords and session tokens are excluded from logs and run traces. Runner sessions are closed after the scenario; otherwise they expire after ten minutes or on server restart. Toy credentials and operations are solely for demonstration, not application authentication or real administrator changes.
+
+### Run from the terminal
+
+With the engine running at `http://127.0.0.1:8000`, open another terminal:
+
+```powershell
+.\.venv\Scripts\python.exe -m simulators.runner routine
+.\.venv\Scripts\python.exe -m simulators.runner attack
+.\.venv\Scripts\python.exe -m simulators.runner failed_attack
+```
+
+The CLI prints a JSON run report and returns a nonzero exit code on failure. It uses a fixed localhost destination and ignores HTTP proxy environment variables. It uses your saved rule, so altered thresholds or disabled detection can change the incident count.
+
+API routes: `GET /api/simulations` lists scenarios; `POST /api/simulations/run` accepts `{"scenario":"attack"}` (or `routine` / `failed_attack`). Simulator routes are `/simulators/auth/login`, `/simulators/auth/logout`, and `/simulators/api/access`.
+
+### Failure behavior and exercise
+
+Every service waits for ingestion to acknowledge its event. If ingestion fails, the run stops and shows its failed step. Earlier delivered events are preserved: a multi-request simulation is not an atomic database transaction. Retrying starts a new run and does not roll back the old one. Keep the original report if diagnosing partial delivery.
+
+Try routine activity first. Predict its event count, then inspect both log sources in Event explorer. Next run suspicious takeover and review the incident. Finally, raise the rule threshold to 8 and rerun the same scenario: the events still arrive, but six failures no longer meet the rule. Restore the threshold to 5 afterward if desired.

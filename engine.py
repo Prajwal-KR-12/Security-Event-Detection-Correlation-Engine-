@@ -1,4 +1,4 @@
-"""Validated log normalization, deterministic correlation, and labelled evaluation."""
+"""Validated log normalization, deterministic correlation, and demonstration fixtures."""
 from datetime import datetime, timezone, timedelta
 import hashlib
 import json
@@ -92,10 +92,3 @@ def corpus():
     return cases
 
 
-def evaluate(rule):
-    rows = [{"name": case["name"], "expected": case["malicious"], "detected": bool(correlate(case["events"], rule))} for case in corpus()]
-    tp = sum(r["expected"] and r["detected"] for r in rows)
-    fp = sum(not r["expected"] and r["detected"] for r in rows)
-    positives = sum(r["expected"] for r in rows)
-    negatives = len(rows) - positives
-    return {"recall": tp / positives, "false_positive_rate": fp / negatives, "precision": tp / (tp + fp) if tp + fp else None, "true_positives": tp, "false_positives": fp, "false_negatives": positives - tp, "true_negatives": negatives - fp, "cases": rows, "note": "Synthetic scenario-level holdout checks, not a production accuracy estimate."}

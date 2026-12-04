@@ -1,0 +1,773 @@
+{
+  "version": "synthetic-benchmark-v1",
+  "scenarios": [
+    {
+      "id": "attack-fast",
+      "name": "Rapid credential takeover",
+      "malicious": true,
+      "rationale": "Simulated attacker guesses a password and grants administrative access.",
+      "events": [
+        {
+          "timestamp": "2026-11-12T10:00:00+00:00",
+          "user": "benchmark.attack-fast",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:23+00:00",
+          "user": "benchmark.attack-fast",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:46+00:00",
+          "user": "benchmark.attack-fast",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:09+00:00",
+          "user": "benchmark.attack-fast",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:32+00:00",
+          "user": "benchmark.attack-fast",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:55+00:00",
+          "user": "benchmark.attack-fast",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:02:18+00:00",
+          "user": "benchmark.attack-fast",
+          "client": "203.0.113.50",
+          "kind": "auth_success",
+          "source": "benchmark-identity",
+          "action": "auth success"
+        },
+        {
+          "timestamp": "2026-11-12T10:02:41+00:00",
+          "user": "benchmark.attack-fast",
+          "client": "203.0.113.50",
+          "kind": "privileged_action",
+          "source": "benchmark-admin",
+          "action": "Grant production administrator"
+        }
+      ]
+    },
+    {
+      "id": "attack-boundary",
+      "name": "Takeover at the 15-minute boundary",
+      "malicious": true,
+      "rationale": "Simulated compromise with the first failure exactly 15 minutes before the privileged action.",
+      "events": [
+        {
+          "timestamp": "2026-11-12T10:00:00+00:00",
+          "user": "benchmark.attack-boundary",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:02:30+00:00",
+          "user": "benchmark.attack-boundary",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:05:00+00:00",
+          "user": "benchmark.attack-boundary",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:07:30+00:00",
+          "user": "benchmark.attack-boundary",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:10:00+00:00",
+          "user": "benchmark.attack-boundary",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:12:30+00:00",
+          "user": "benchmark.attack-boundary",
+          "client": "203.0.113.50",
+          "kind": "auth_success",
+          "source": "benchmark-identity",
+          "action": "auth success"
+        },
+        {
+          "timestamp": "2026-11-12T10:15:00+00:00",
+          "user": "benchmark.attack-boundary",
+          "client": "203.0.113.50",
+          "kind": "privileged_action",
+          "source": "benchmark-admin",
+          "action": "Grant production administrator"
+        }
+      ]
+    },
+    {
+      "id": "attack-burst",
+      "name": "Burst attack with unordered delivery",
+      "malicious": true,
+      "rationale": "Simulated takeover; logs arrive in reverse order but timestamps establish the sequence.",
+      "events": [
+        {
+          "timestamp": "2026-11-12T10:01:39+00:00",
+          "user": "benchmark.attack-burst",
+          "client": "203.0.113.50",
+          "kind": "privileged_action",
+          "source": "benchmark-admin",
+          "action": "Grant production administrator"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:28+00:00",
+          "user": "benchmark.attack-burst",
+          "client": "203.0.113.50",
+          "kind": "auth_success",
+          "source": "benchmark-identity",
+          "action": "auth success"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:17+00:00",
+          "user": "benchmark.attack-burst",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:06+00:00",
+          "user": "benchmark.attack-burst",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:55+00:00",
+          "user": "benchmark.attack-burst",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:44+00:00",
+          "user": "benchmark.attack-burst",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:33+00:00",
+          "user": "benchmark.attack-burst",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:22+00:00",
+          "user": "benchmark.attack-burst",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:11+00:00",
+          "user": "benchmark.attack-burst",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:00+00:00",
+          "user": "benchmark.attack-burst",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        }
+      ]
+    },
+    {
+      "id": "attack-slow",
+      "name": "Low-and-slow password attack",
+      "malicious": true,
+      "rationale": "Known simulated attack takes longer than the default window, so the default rule misses it.",
+      "events": [
+        {
+          "timestamp": "2026-11-12T10:00:00+00:00",
+          "user": "benchmark.attack-slow",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:04:00+00:00",
+          "user": "benchmark.attack-slow",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:08:00+00:00",
+          "user": "benchmark.attack-slow",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:12:00+00:00",
+          "user": "benchmark.attack-slow",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:16:00+00:00",
+          "user": "benchmark.attack-slow",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:20:00+00:00",
+          "user": "benchmark.attack-slow",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:24:00+00:00",
+          "user": "benchmark.attack-slow",
+          "client": "203.0.113.50",
+          "kind": "auth_success",
+          "source": "benchmark-identity",
+          "action": "auth success"
+        },
+        {
+          "timestamp": "2026-11-12T10:28:00+00:00",
+          "user": "benchmark.attack-slow",
+          "client": "203.0.113.50",
+          "kind": "privileged_action",
+          "source": "benchmark-admin",
+          "action": "Grant production administrator"
+        }
+      ]
+    },
+    {
+      "id": "attack-rotated",
+      "name": "Attacker changes client address",
+      "malicious": true,
+      "rationale": "The simulated attacker changes address before successful login; same-client matching loses the connection.",
+      "events": [
+        {
+          "timestamp": "2026-11-12T10:00:00+00:00",
+          "user": "benchmark.attack-rotated",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:25+00:00",
+          "user": "benchmark.attack-rotated",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:50+00:00",
+          "user": "benchmark.attack-rotated",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:15+00:00",
+          "user": "benchmark.attack-rotated",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:40+00:00",
+          "user": "benchmark.attack-rotated",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:02:05+00:00",
+          "user": "benchmark.attack-rotated",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:02:30+00:00",
+          "user": "benchmark.attack-rotated",
+          "client": "203.0.113.90",
+          "kind": "auth_success",
+          "source": "benchmark-identity",
+          "action": "auth success"
+        },
+        {
+          "timestamp": "2026-11-12T10:02:55+00:00",
+          "user": "benchmark.attack-rotated",
+          "client": "203.0.113.90",
+          "kind": "privileged_action",
+          "source": "benchmark-admin",
+          "action": "Grant production administrator"
+        }
+      ]
+    },
+    {
+      "id": "attack-few",
+      "name": "Compromise after three guesses",
+      "malicious": true,
+      "rationale": "Known simulated compromise succeeds below the default failure threshold.",
+      "events": [
+        {
+          "timestamp": "2026-11-12T10:00:00+00:00",
+          "user": "benchmark.attack-few",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:37+00:00",
+          "user": "benchmark.attack-few",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:14+00:00",
+          "user": "benchmark.attack-few",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:51+00:00",
+          "user": "benchmark.attack-few",
+          "client": "203.0.113.50",
+          "kind": "auth_success",
+          "source": "benchmark-identity",
+          "action": "auth success"
+        },
+        {
+          "timestamp": "2026-11-12T10:02:28+00:00",
+          "user": "benchmark.attack-few",
+          "client": "203.0.113.50",
+          "kind": "privileged_action",
+          "source": "benchmark-admin",
+          "action": "Grant production administrator"
+        }
+      ]
+    },
+    {
+      "id": "benign-typos",
+      "name": "Two ordinary password mistakes",
+      "malicious": false,
+      "rationale": "The legitimate administrator corrects two typing mistakes and performs an approved action.",
+      "events": [
+        {
+          "timestamp": "2026-11-12T10:00:00+00:00",
+          "user": "benchmark.benign-typos",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:35+00:00",
+          "user": "benchmark.benign-typos",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:10+00:00",
+          "user": "benchmark.benign-typos",
+          "client": "203.0.113.50",
+          "kind": "auth_success",
+          "source": "benchmark-identity",
+          "action": "auth success"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:45+00:00",
+          "user": "benchmark.benign-typos",
+          "client": "203.0.113.50",
+          "kind": "privileged_action",
+          "source": "benchmark-admin",
+          "action": "Grant production administrator"
+        }
+      ]
+    },
+    {
+      "id": "benign-admin",
+      "name": "Routine administrator session",
+      "malicious": false,
+      "rationale": "The legitimate administrator signs in without failures and performs approved work.",
+      "events": [
+        {
+          "timestamp": "2026-11-12T10:00:00+00:00",
+          "user": "benchmark.benign-admin",
+          "client": "203.0.113.50",
+          "kind": "auth_success",
+          "source": "benchmark-identity",
+          "action": "auth success"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:45+00:00",
+          "user": "benchmark.benign-admin",
+          "client": "203.0.113.50",
+          "kind": "privileged_action",
+          "source": "benchmark-admin",
+          "action": "Grant production administrator"
+        }
+      ]
+    },
+    {
+      "id": "benign-no-success",
+      "name": "Stale client password retries",
+      "malicious": false,
+      "rationale": "An old client retries a stale password; there is no successful login or privileged access.",
+      "events": [
+        {
+          "timestamp": "2026-11-12T10:00:00+00:00",
+          "user": "benchmark.benign-no-success",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:15+00:00",
+          "user": "benchmark.benign-no-success",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:30+00:00",
+          "user": "benchmark.benign-no-success",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:45+00:00",
+          "user": "benchmark.benign-no-success",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:00+00:00",
+          "user": "benchmark.benign-no-success",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:15+00:00",
+          "user": "benchmark.benign-no-success",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:30+00:00",
+          "user": "benchmark.benign-no-success",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:45+00:00",
+          "user": "benchmark.benign-no-success",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:02:00+00:00",
+          "user": "benchmark.benign-no-success",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        }
+      ]
+    },
+    {
+      "id": "benign-api",
+      "name": "Password recovery then ordinary API use",
+      "malicious": false,
+      "rationale": "The legitimate user recovers access and reads ordinary data; there is no privileged action.",
+      "events": [
+        {
+          "timestamp": "2026-11-12T10:00:00+00:00",
+          "user": "benchmark.benign-api",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:30+00:00",
+          "user": "benchmark.benign-api",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:00+00:00",
+          "user": "benchmark.benign-api",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:30+00:00",
+          "user": "benchmark.benign-api",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:02:00+00:00",
+          "user": "benchmark.benign-api",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:02:30+00:00",
+          "user": "benchmark.benign-api",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:03:00+00:00",
+          "user": "benchmark.benign-api",
+          "client": "203.0.113.50",
+          "kind": "auth_success",
+          "source": "benchmark-identity",
+          "action": "auth success"
+        },
+        {
+          "timestamp": "2026-11-12T10:03:30+00:00",
+          "user": "benchmark.benign-api",
+          "client": "203.0.113.50",
+          "kind": "api_access",
+          "source": "benchmark-admin",
+          "action": "api access"
+        }
+      ]
+    },
+    {
+      "id": "benign-order",
+      "name": "Unrelated login precedes failures",
+      "malicious": false,
+      "rationale": "The legitimate session predates background failures; no success follows those failures.",
+      "events": [
+        {
+          "timestamp": "2026-11-12T10:00:00+00:00",
+          "user": "benchmark.benign-order",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:30+00:00",
+          "user": "benchmark.benign-order",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:00+00:00",
+          "user": "benchmark.benign-order",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:30+00:00",
+          "user": "benchmark.benign-order",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:02:00+00:00",
+          "user": "benchmark.benign-order",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T09:59:30+00:00",
+          "user": "benchmark.benign-order",
+          "client": "203.0.113.50",
+          "kind": "auth_success",
+          "source": "benchmark-identity",
+          "action": "auth success"
+        },
+        {
+          "timestamp": "2026-11-12T10:03:00+00:00",
+          "user": "benchmark.benign-order",
+          "client": "203.0.113.50",
+          "kind": "privileged_action",
+          "source": "benchmark-admin",
+          "action": "Grant production administrator"
+        }
+      ]
+    },
+    {
+      "id": "benign-drill",
+      "name": "Approved authentication test",
+      "malicious": false,
+      "rationale": "An authorized test intentionally produces six failures, then a login and privileged action. The rule cannot infer approval from these fields.",
+      "events": [
+        {
+          "timestamp": "2026-11-12T10:00:00+00:00",
+          "user": "benchmark.benign-drill",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:00:33+00:00",
+          "user": "benchmark.benign-drill",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:06+00:00",
+          "user": "benchmark.benign-drill",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:01:39+00:00",
+          "user": "benchmark.benign-drill",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:02:12+00:00",
+          "user": "benchmark.benign-drill",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:02:45+00:00",
+          "user": "benchmark.benign-drill",
+          "client": "203.0.113.50",
+          "kind": "auth_failure",
+          "source": "benchmark-identity",
+          "action": "auth failure"
+        },
+        {
+          "timestamp": "2026-11-12T10:03:18+00:00",
+          "user": "benchmark.benign-drill",
+          "client": "203.0.113.50",
+          "kind": "auth_success",
+          "source": "benchmark-identity",
+          "action": "auth success"
+        },
+        {
+          "timestamp": "2026-11-12T10:03:51+00:00",
+          "user": "benchmark.benign-drill",
+          "client": "203.0.113.50",
+          "kind": "privileged_action",
+          "source": "benchmark-admin",
+          "action": "Grant production administrator"
+        }
+      ]
+    }
+  ]
+}

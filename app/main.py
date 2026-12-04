@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import json
 import os
+import httpx
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse
@@ -11,6 +12,9 @@ from pydantic import BaseModel, Field
 
 from app.store import EventStore
 from engine import KINDS, normalize, correlate, validate_rule, corpus
+from evaluation import evaluate
+from simulators.services import create_services
+from simulators.runner import RunRequest, SCENARIOS, run_scenario
 
 MAX_BODY_BYTES = 2_000_000
 MAX_BATCH = 1000
@@ -32,11 +36,36 @@ def utc_time(value):
 
 
 def create_app(db_path=None):
-    api = FastAPI(title="Security Event Detection & Correlation Engine", version="0.2.0",
+    api = FastAPI(title="Security Event Detection & Correlation Engine", version="0.4.0",
                   description="Local analyst workspace: logs, configurable detection, and incident review. Use only simulated logs.")
     store = EventStore(db_path or os.environ.get("SECURITY_DB_PATH", "data/security.sqlite3"))
     static = Path(__file__).parent / "static"
     api.mount("/static", StaticFiles(directory=static), name="static")
+
+    async def deliver(raw):
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=api, raise_app_exceptions=False), base_url="http://local") as client:
+            response = await client.post("/api/events", json=[raw])
+        if response.status_code != 201:
+            raise HTTPException(503, "The ingestion endpoint rejected the simulator event")
+
+    auth_service, api_service = create_services(deliver)
+    api.mount("/simulators/auth", auth_service)
+    api.mount("/simulators/api", api_service)
+
+    @api.get("/api/simulations")
+    def simulation_catalog():
+        return {"scenarios": [{"id": key, "name": spec["name"], "description": spec["description"]} for key, spec in SCENARIOS.items()]}
+
+    @api.post("/api/simulations/run")
+    async def simulate(body: RunRequest):
+        rule_snapshot = store.get_rule()
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=api, raise_app_exceptions=False), base_url="http://local") as client:
+            report = await run_scenario(client, body.scenario)
+        report["rule"] = rule_snapshot
+        events = store.search(user=report["user"], limit=100)["events"]
+        report["stored_events"] = len(events)
+        report["incidents"] = correlate(events, rule_snapshot)
+        return report
 
     @api.get("/", include_in_schema=False)
     def home():
@@ -54,6 +83,11 @@ def create_app(db_path=None):
     @api.get("/api/rule")
     def rule():
         return store.get_rule()
+
+    @api.get("/api/evaluation")
+    def evaluation():
+        """Evaluate the saved rule on the fixed benchmark without modifying live logs."""
+        return evaluate(store.get_rule())
 
     @api.put("/api/rule")
     def update_rule(body: dict):
